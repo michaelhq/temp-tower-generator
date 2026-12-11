@@ -1,4 +1,3 @@
-engine/
 _site/
 # local helpers, not part of the repository
 scripts/push-changes.ps1

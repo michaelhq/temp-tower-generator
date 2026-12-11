@@ -1,12 +1,15 @@
 // Web worker: loads the OpenSCAD WASM engine once and renders model.scad
 // with the given parameters (-D name=value) to a binary STL.
 // Fonts are loaded on demand: only the files of the selected font family (plus a fallback font).
-import OpenSCAD from "./engine/openscad.js";
+import OpenSCAD from "./vendor/openscad/openscad.js";
 
 const MODEL = "./model.scad";
 const ENGINE_ARGS = ["--enable=textmetrics"];
-// Files the model imports (fetched once, written to the same path in the virtual file system)
-const ASSETS = ["hex.scad"];
+// Files the model imports (fetched once, written to the same path in the virtual file system).
+// fonts.scad registers all font files for OpenSCAD desktop; here it is replaced by an empty file,
+// because only the fonts of the selected family are loaded (into /fonts, see run()).
+const ASSETS = ["common.scad", "round-end-tower.scad", "bridge-tower.scad", "twin-towers.scad", "hexagonal-tower.scad"];
+const EMPTY = { "fonts.scad": new Uint8Array(0) };
 let assets = [];        // [path, Uint8Array]
 let ready;              // promise for one-time initialisation
 let wasmModule;         // compiled WebAssembly.Module (instantiated anew for each run)
@@ -21,7 +24,7 @@ async function fetchBytes(url) {
 }
 
 function fontFile(name) {
-  if (!fontCache.has(name)) fontCache.set(name, fetchBytes(`./engine/fonts/${name}`));
+  if (!fontCache.has(name)) fontCache.set(name, fetchBytes(`./fonts/${name}`));
   return fontCache.get(name);
 }
 
@@ -31,17 +34,20 @@ async function fontsFor(family) {
 }
 
 async function init() {
-  const wasmUrl = new URL("./engine/openscad.wasm", import.meta.url);
+  const wasmUrl = new URL("./vendor/openscad/openscad.wasm", import.meta.url);
   try {
     wasmModule = await WebAssembly.compileStreaming(fetch(wasmUrl));
   } catch {
     wasmModule = await WebAssembly.compile(await fetchBytes(wasmUrl));
   }
-  fontList = await (await fetch("./engine/fonts/list.json")).json();
+  // Font list from fonts/fonts.json; fonts.conf and Liberation Sans (fallback) are always loaded
+  const fonts = await (await fetch("./fonts/fonts.json", { cache: "no-cache" })).json();
+  fontList = { base: ["fonts.conf", "LiberationSans-Regular.ttf"], families: {} };
+  for (const f of fonts) fontList.families[f.family] = f.styles;
   const r = await fetch(MODEL, { cache: "no-cache" });
   if (!r.ok) throw new Error(`${MODEL}: HTTP ${r.status}`);
   source = await r.text();
-  assets = await Promise.all(ASSETS.map(async (p) => [p, await fetchBytes(`./${p}`)]));
+  assets = [...await Promise.all(ASSETS.map(async (p) => [p, await fetchBytes(`./${p}`)])), ...Object.entries(EMPTY)];
 }
 
 // callMain cannot be called twice -> fresh instance per run

@@ -19,15 +19,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Download OpenSCAD engine and fonts
-        run: bash scripts/fetch-engine.sh
+      # Everything the site needs is in the repository (vendor/, fonts/); nothing is downloaded here
+      - name: Verify vendor files
+        run: sha256sum --check --quiet vendor/SHA256SUMS
       - name: Assemble site
         run: |
           mkdir _site
-          cp -r index.html app.js config.js prusa.js worker.js style.css model.scad hex.scad LICENSE engine _site/
+          cp -r index.html app.js config.js prusa.js worker.js style.css *.scad LICENSE vendor fonts _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

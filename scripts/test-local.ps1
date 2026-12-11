@@ -1,23 +1,18 @@
 # Local test server for the generator (PowerShell 7, no Python needed).
 # Usage, from the project folder:
-#   .\scripts\test-local.ps1              # downloads the engine if missing or fonts.json changed, serves on http://localhost:8000
-#   .\scripts\test-local.ps1 -Refresh     # downloads the engine again
+#   .\scripts\test-local.ps1              # serves the project folder on http://localhost:8000
 #   .\scripts\test-local.ps1 -Port 8080 -NoBrowser
 # Stop with Ctrl+C. Files are served without caching, so a browser reload shows your latest changes.
 param(
     [int]$Port = 8000,
-    [switch]$Refresh,
     [switch]$NoBrowser
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 
-# Download the engine if it is missing, if -Refresh is given or if fonts.json changed since the last download
-$list = Join-Path $root 'engine/fonts/list.json'
-$stale = -not (Test-Path (Join-Path $root 'engine/openscad.wasm')) -or -not (Test-Path $list) -or
-    ((Get-Item (Join-Path $root 'fonts.json')).LastWriteTime -gt (Get-Item $list).LastWriteTime)
-if ($Refresh -or $stale) {
-    & (Join-Path $PSScriptRoot 'fetch-engine.ps1')
+# All files (engine, fonts, three.js) are in the repository; nothing is downloaded
+if (-not (Test-Path (Join-Path $root 'vendor/openscad/openscad.wasm'))) {
+    throw 'vendor\openscad\openscad.wasm is missing. Run .\scripts\update-vendor.ps1 once.'
 }
 
 $mime = @{

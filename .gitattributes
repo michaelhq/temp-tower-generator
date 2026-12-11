@@ -1,5 +1,3 @@
-* text=auto eol=lf
-*.wasm binary
-*.ttf binary
-*.3mf binary
-*.stl binary
+# Third-party files are kept byte for byte (no line-ending conversion), so that vendor/SHA256SUMS stays valid
+vendor/** -text
+fonts/** -text

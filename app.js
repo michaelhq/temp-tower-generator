@@ -240,7 +240,7 @@ function fitCamera({ center, radius }) {
 
 // ---------- Form built from the Customizer parameters ----------
 let params = [], lastItems = null;
-let fontFamilies = {};   // { family: { style: file } } from engine/fonts/list.json
+let fontFamilies = {};   // { family: { style: file } } from fonts/fonts.json
 let wantedStyle = null;  // style last chosen by the user; restored when the next family has it
 
 // Offer only the styles the selected font family has; keep the current style if possible
@@ -440,7 +440,7 @@ let pickerAbort = null;          // removes the listeners of a previous picker w
 function previewFamily(file) {
   if (!previewFonts.has(file)) {
     const name = `pv-${file.replace(/[^\w]/g, "_")}`;
-    const face = new FontFace(name, `url(engine/fonts/${encodeURIComponent(file)})`);
+    const face = new FontFace(name, `url(fonts/${encodeURIComponent(file)})`);
     previewFonts.set(file, face.load().then((f) => { document.fonts.add(f); return name; }).catch(() => null));
   }
   return previewFonts.get(file);
@@ -986,7 +986,7 @@ btnReset.onclick = () => { fitRadius = 0; history.replaceState(null, "", locatio
   const res = await call({ type: "params" });
   if (!res.ok) { setStatus(res.error, true); form.innerHTML = ""; return; }
   params = res.params.parameters.filter((p) => p.name !== config.partParam);
-  // Font families come from fonts.json (via engine/fonts/list.json), not from the dropdown in model.scad
+  // Font families come from fonts/fonts.json, not from the dropdown in model.scad
   fontFamilies = res.families || {};
   const famParam = params.find((p) => p.name === config.fontParam);
   if (famParam && Object.keys(fontFamilies).length) {

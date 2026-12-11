@@ -4,6 +4,12 @@
 // The HexCalibr name and logo are not covered by the license; this design is called "Hexagonal" here.
 // This file: CC BY-SA 4.0.
 //
+// Use in OpenSCAD (desktop): open this file; the Customizer shows its parameters. Needs a development snapshot
+// with the experimental feature "textmetrics" enabled (Edit > Preferences > Features), and the folder fonts/
+// next to this file. The temperature changes per level are not in the STL: add them in the slicer (see README.md).
+// The generator (model.scad) loads this file with use <...>: then only the modules are used, not the parameters
+// and not the tower at the end of the parameter section.
+//
 // Block coordinates: hexagon centred on the origin (circumradius 13 mm, vertex on +x), z 0 .. 7.
 // One feature group per face / corner:
 //   face  30 deg: four overhang wedges (56, 66, 76 and 80 deg from vertical)
@@ -13,6 +19,62 @@
 //   face 270 deg: engraved temperature (seven-segment digits, or the generator's font)
 //   faces 90 and 330 deg: smooth faces
 // The blocks are hollow (0.9 mm walls); the base plate is solid.
+
+include <fonts.scad>
+include <common.scad>
+
+/* [Tower] */
+// Number of levels (one temperature per level)
+levels = 7; // [2:1:15]
+// Highest temperature in °C
+temp_high = 260; // [150:1:320]
+// Temperature difference between two levels in °C
+temp_step = 5; // [1:1:20]
+// Position of the hottest level. Bottom (hot to cold) avoids clogging when the lowest temperature is too cold
+hottest = "bottom"; // [bottom, top]
+
+/* [Labels] */
+// Material name, engraved on the bottom of the base plate
+material = "PETG";
+// Brand name, engraved on the bottom of the base plate
+brand = "Prusament";
+
+/* [Font] */
+// Font for all texts (the fonts in the fonts folder are registered by fonts.scad)
+font_family = "PT Sans Narrow"; // [Anton, Asap Condensed, Barlow, Barlow Condensed, Barlow Semi Condensed, Bebas Neue, Encode Sans Condensed, Fira Sans, Fira Sans Condensed, Fira Sans Extra Condensed, IBM Plex Sans Condensed, Liberation Sans, PT Sans Narrow, Saira Condensed, Saira Extra Condensed]
+// Font style (Anton and Bebas Neue have regular only)
+font_style = "bold"; // [regular, bold]
+// Style of the temperature numbers. Segments = seven-segment digits as in the original
+hex_digits = "font"; // [font, segments]
+// Size of the temperature numbers in percent of the design's default
+temp_text_size = 100; // [50:5:150]
+// Depth of the temperature numbers in mm (at most 1 mm)
+temp_text_depth = 0.4; // [0.2:0.1:1]
+// Size of material and brand text in percent of the design's default
+label_text_size = 100; // [50:5:150]
+// Depth of material and brand text in mm (engraved into the bottom, mirrored)
+label_text_depth = 0.4; // [0.2:0.1:0.8]
+
+with_settings() color("#F07D1E") hex_tower(hex_digits);
+
+/* [Hidden] */
+hx_num = [0, -13 * cos(30), 3.8, 5, 10.5, -1];   // temperature number, see temp_number() in common.scad (13 = hex_r)
+hx_lab = [0, 4, 20];                             // material and brand, see base_labels()
+
+// digits: "font" (generator font) or "segments" (seven-segment digits)
+module hex_tower(digits = "font") {
+  difference() {
+    union() {
+      linear_extrude(base_h) hex_base_2d();
+      for (i = [0 : $levels - 1]) translate([0, 0, base_h + i * hex_h]) difference() {
+        hex_block(temp_of(i), min($temp_text_depth, 1), number = digits == "segments");
+        if (digits != "segments") temp_number(i, hx_num, 1);   // label wall is 1.8 mm thick
+      }
+      translate([0, 0, base_h + $levels * hex_h]) linear_extrude(hex_cap_h) hex_ring_2d();
+    }
+    base_labels(hx_lab);
+  }
+}
 
 hex_r = 13;          // circumradius
 hex_h = 7;           // block height

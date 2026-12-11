@@ -37,34 +37,53 @@ Four tower designs, all built entirely in OpenSCAD:
 ## Geometry
 All designs stand on a 1 mm base plate. MichaelQ and fuchsr have 10 mm levels (level *n* spans `1 + 10·(n−1)` to `1 + 10·n` mm),
 lorez42 6.8 mm levels, the hexagonal tower 7 mm blocks and a 0.6 mm ring on top.
-- MichaelQ: rebuilt in `model.scad` from the sketches and features of the FreeCAD model (`temp_tower_remix_parametric.FCStd`).
-  Not reproduced: the 0.3 mm bevel on the slanted slots (about 4 mm³ per level).
-- fuchsr: adapted OpenSCAD code (v1.9.6)
-- lorez42: adapted OpenSCAD code; material moved from the first block to the bottom labels. The hollow blocks are closed
+- MichaelQ (`round-end-tower.scad`): rebuilt from the sketches and features of the FreeCAD model (`temp_tower_remix_parametric.FCStd`),
+  including the bevels at the slot mouths (the bevel of the top slot is lower, so that it ends flush with the slot)
+- fuchsr (`bridge-tower.scad`): adapted OpenSCAD code (v1.9.6)
+- lorez42 (`twin-towers.scad`): adapted OpenSCAD code; material moved from the first block to the bottom labels. The hollow blocks are closed
   by the pedestal of the next level, so the model contains closed voids, as in the original.
-- Hexagonal: `hex.scad`, rebuilt from the geometry of the HexCalibr 3MF (hollow hexagon with 0.9 mm walls; overhang wedges,
+- Hexagonal (`hexagonal-tower.scad`): rebuilt from the geometry of the HexCalibr 3MF (hollow hexagon with 0.9 mm walls; overhang wedges,
   string ladder, snap flag on a 45° ramp, 22 mm bridge between two fins, see-through hole, seven-segment temperature).
   Changes: variable number of blocks, base plate enlarged by 1.5 mm (room for the engraved labels), no speed override (`M220`)
 
-`model.scad` stacks the levels, engraves the temperatures and the mirrored material and brand on the bottom.
-Cones and walls that stand on the level below overlap it by 0.01 mm, so the result is one closed body.
+Each design file stacks its levels, engraves the temperatures and the mirrored material and brand on the bottom
+(shared code in `common.scad`). Cones and walls that stand on the level below overlap it by 0.01 mm, so the result is one closed body.
+
+## Use in OpenSCAD (desktop)
+Each design file works on its own: open `round-end-tower.scad`, `bridge-tower.scad`, `twin-towers.scad` or `hexagonal-tower.scad`, set the values in the
+Customizer and export the STL. Requirements:
+- An OpenSCAD development snapshot with the experimental feature **textmetrics** enabled (*Edit → Preferences → Features*).
+  The stable release 2021.01 does not have `textmetrics()`.
+- The whole folder (at least `common.scad`, `fonts.scad` and the folder `fonts/` next to the design file). `fonts.scad`
+  registers the font files with `use <fonts/...>`, so they need not be installed. If a font is not found, OpenSCAD uses
+  another font without a warning.
+- The STL contains no temperature changes. Add them in the slicer, for example with the G-code snippet from the web page
+  (*After layer change G-code*), or use the 3MF from the web page.
+
+`model.scad` is the model of the web page (design selection, filament presets, slicer settings); it also runs in OpenSCAD desktop.
 
 ## Files
 | File | Purpose |
 |---|---|
-| `model.scad` | The model. Parameters use Customizer syntax; the comment above a parameter is its description. |
-| `hex.scad` | Geometry of the hexagonal design (included by `model.scad`) |
-| `config.js` | Title, file names, font parameter, 3MF temperature codes, level table and G-code snippet |
-| `fonts.json` | Fonts bundled with the generator (used by both fetch scripts) |
+| `model.scad` | Model of the web page: parameters (Customizer syntax; the comment above a parameter is its description) and design selection |
+| `round-end-tower.scad`, `bridge-tower.scad`, `twin-towers.scad`, `hexagonal-tower.scad` | The four designs; each can be used on its own in OpenSCAD |
+| `common.scad` | Shared code: temperatures, text fitting, engraved numbers and labels |
+| `fonts.scad` | Registers the font files for OpenSCAD desktop (replaced by an empty file in the browser) |
+| `fonts/` | Font files with their licenses; `fonts/fonts.json` lists the families and styles |
+| `vendor/` | OpenSCAD (WebAssembly), three.js and fflate, see `vendor/README.md` |
+| `config.js` | Title, file names, font parameter, filament presets, 3MF temperature codes, level table and G-code snippet |
 | `index.html`, `app.js`, `style.css` | User interface, preview (three.js), STL and 3MF export |
 | `prusa.js` | Upload to Prusa and hand-off to PrusaSlicer |
 | `worker.js` | Loads the engine and renders with `-D name=value` (Manifold backend, `textmetrics` enabled) |
-| `scripts/fetch-engine.sh` | Downloads OpenSCAD WASM 2025.03.25 (npm package `openscad-playground`) and the fonts (used by GitHub Actions) |
-| `scripts/fetch-engine.ps1` | The same for Windows, for local testing |
+| `scripts/update-vendor.ps1` | Downloads the pinned third-party files into `vendor/` and `fonts/` and checks them against `vendor/SHA256SUMS` |
 | `scripts/test-local.ps1` | Local test server (PowerShell 7) |
-| `.github/workflows/pages.yml` | Builds and publishes on every push to `main` |
+| `.github/workflows/pages.yml` | Checks `vendor/SHA256SUMS` and publishes on every push to `main` |
 
-The engine (`engine/`) is not part of the repository; the workflow downloads it during the build.
+## Third-party files
+The site loads only files from this repository: no CDN, and nothing is downloaded during the deploy.
+OpenSCAD (WebAssembly), three.js, fflate and the fonts are kept unchanged in `vendor/` and `fonts/`; versions, sources and
+licenses are listed in `vendor/README.md`. To update them, change the version in `scripts/update-vendor.ps1` and run
+`.\scripts\update-vendor.ps1 -WriteHashes`.
 
 ## Temperature change in the 3MF
 The 3MF contains `Metadata/Prusa_Slicer_custom_gcode_per_print_z.xml` with one custom G-code per level at
@@ -77,19 +96,18 @@ Run from the project folder:
 
     .\scripts\test-local.ps1         # http://localhost:8000 (Ctrl+C to stop)
 
-`test-local.ps1` downloads the engine on first use (`-Refresh` downloads it again) and serves the files
-without caching, so a browser reload shows your latest changes. No Python needed.
+`test-local.ps1` serves the files without caching, so a browser reload shows your latest changes. No Python needed.
 
 ## Licenses
 All four tower designs are modified versions of the originals listed below. The generated STL/3MF files are adaptations
 and fall under the license of the design they were made with.
 
-- Generator code (HTML, JavaScript, CSS, scripts): MIT License (see `LICENSE`), except `model.scad` and `hex.scad`
-- `hex.scad` and the hexagonal towers: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), modified version of
+- Generator code (HTML, JavaScript, CSS, scripts, `model.scad`, `common.scad`, `fonts.scad`): MIT License (see `LICENSE`)
+- `hexagonal-tower.scad` and the hexagonal towers: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), modified version of
   [HexCalibr by Matteo Beretta](https://www.printables.com/model/1870420-temperature-tower-for-prusaslicer-pla-petg-absasa).
   The HexCalibr name and logo are not covered by the license; this modified version is called "Hexagonal".
   Changes: rebuilt in OpenSCAD, variable number of blocks, 1 mm base plate, generated temperature, material and brand labels.
-- `model.scad` and the MichaelQ, fuchsr and lorez42 towers: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+- `round-end-tower.scad`, `bridge-tower.scad`, `twin-towers.scad` and the towers made with them: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
   - MichaelQ design (Round end tower): [Parametric Temp Tower](https://www.printables.com/model/1766234-parametric-temp-tower-temperature-test-stringing-a) by MichaelQ, remix of
     [Temp Tower](https://www.printables.com/model/154630-temp-tower-temperature-test-stringing-and-bridging) by Extrutim and
     [Temp Tower (8 Levels) FIXED](https://www.printables.com/model/1445203-temp-tower-temperature-test-stringing-and-bridging) by FlorinB (all CC BY-NC-SA 4.0).
@@ -100,5 +118,6 @@ and fall under the license of the design they were made with.
   - lorez42 design (Twin towers): [Configurable Temperature Tower](https://www.printables.com/model/177263-configurable-temperature-tower) by lorez42 (CC BY-NC-SA 4.0),
     based on [Temp Tower PLA,ABS,PETG](https://www.thingiverse.com/thing:2493504) by stoempie and the [tower by DockGuy](https://www.printables.com/model/38895).
     Changes: code adapted, variable number of levels, material and brand on the base plate.
-- OpenSCAD (WebAssembly build): GPL-2.0-or-later
-- Fonts: see `fonts.json` (Liberation Sans from the OpenSCAD Playground, all others from [Google Fonts](https://github.com/google/fonts), SIL Open Font License 1.1); the license of each font is copied to `engine/fonts/` during the build
+- OpenSCAD (WebAssembly build in `vendor/openscad/`): GPL-2.0-or-later; source code: see `vendor/README.md`
+- three.js, fflate (`vendor/`): MIT
+- Fonts (`fonts/`): Liberation Sans from the OpenSCAD Playground, all others from [Google Fonts](https://github.com/google/fonts), SIL Open Font License 1.1; the license of each font is in `fonts/`
