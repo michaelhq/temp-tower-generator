@@ -1,0 +1,10 @@
+[
+  {"family": "Anton", "source": "ofl/anton", "styles": {"regular": "Anton-Regular.ttf"}, "license": "OFL.txt"},
+  {"family": "Barlow", "source": "ofl/barlow", "styles": {"regular": "Barlow-Regular.ttf", "bold": "Barlow-Bold.ttf"}, "license": "OFL.txt"},
+  {"family": "Barlow Condensed", "source": "ofl/barlowcondensed", "styles": {"regular": "BarlowCondensed-Regular.ttf", "bold": "BarlowCondensed-Bold.ttf"}, "license": "OFL.txt"},
+  {"family": "Bebas Neue", "source": "ofl/bebasneue", "styles": {"regular": "BebasNeue-Regular.ttf"}, "license": "OFL.txt"},
+  {"family": "Fira Sans", "source": "ofl/firasans", "styles": {"regular": "FiraSans-Regular.ttf", "bold": "FiraSans-Bold.ttf"}, "license": "OFL.txt"},
+  {"family": "Fira Sans Condensed", "source": "ofl/firasanscondensed", "styles": {"regular": "FiraSansCondensed-Regular.ttf", "bold": "FiraSansCondensed-Bold.ttf"}, "license": "OFL.txt"},
+  {"family": "Liberation Sans", "source": "playground", "styles": {"regular": "LiberationSans-Regular.ttf", "bold": "LiberationSans-Bold.ttf"}, "note": "metric-compatible with Arial"},
+  {"family": "PT Sans Narrow", "source": "ofl/ptsansnarrow", "styles": {"regular": "PT_Sans-Narrow-Web-Regular.ttf", "bold": "PT_Sans-Narrow-Web-Bold.ttf"}, "license": "OFL.txt"}
+]
