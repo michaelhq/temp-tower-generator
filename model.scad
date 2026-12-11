@@ -1,6 +1,7 @@
 // Parametric temperature tower (temperature test, stringing, bridging, overhangs)
 //
-// Four tower designs on a 1 mm base plate:
+// Four tower designs on a 1 mm base plate, all modified versions of the originals listed here
+// (rebuilt or adapted in OpenSCAD, variable number of levels, generated labels on the base plate):
 //  - michaelq: "Parametric Temp Tower" by MichaelQ, rebuilt from the FreeCAD model (temp_tower_remix_parametric.FCStd)
 //    https://www.printables.com/model/1766234 - CC BY-NC-SA 4.0 (remix of Extrutim's and FlorinB's towers)
 //  - fuchsr:   "Customizable All-In-One Temperature and Bridging Tower" v1.9.6 by Rainer Fuchs (fuchsr),
@@ -10,17 +11,20 @@
 //    https://www.thingiverse.com/thing:2493504, and the tower by DockGuy, https://www.printables.com/model/38895)
 //  - hex:      hexagonal tower with 7 mm blocks after "HexCalibr" by Matteo Beretta, in hex.scad
 //    https://www.printables.com/model/1870420 - CC BY-SA 4.0 (hex.scad and the towers made with it)
-// Temperatures, material and brand are generated here. This file: CC BY-NC-SA 4.0.
+// Temperatures, material and brand are generated here. This file and models generated with it: CC BY-NC-SA 4.0
+// (hexagonal towers: CC BY-SA 4.0, see hex.scad).
 
 include <hex.scad>
 
 /* [Tower] */
 // Tower design (authors and licenses: see the page footer)
 tower_model = "michaelq"; // [michaelq:Round end tower, fuchsr:Bridge tower, lorez:Twin towers, hex:Hexagonal tower]
+// Filament type: sets a suitable temperature range (highest temperature, step, levels) and the material label
+filament = "PETG"; // [PLA, PETG, ABS, ASA, TPU, PC, custom]
 // Number of levels (one temperature per level; 10 mm each, 6.8 mm for lorez42, 7 mm for the hexagonal tower)
-levels = 9; // [2:1:15]
+levels = 7; // [2:1:15]
 // Highest temperature in °C
-temp_high = 230; // [150:1:320]
+temp_high = 260; // [150:1:320]
 // Temperature difference between two levels in °C
 temp_step = 5; // [1:1:20]
 // Position of the hottest level. Bottom (hot to cold) avoids clogging when the lowest temperature is too cold
@@ -34,7 +38,7 @@ brand = "Prusament";
 
 /* [Font] */
 // Font for all texts. Narrow fonts fit best
-font_family = "PT Sans Narrow"; // [Anton, Barlow, Barlow Condensed, Bebas Neue, Fira Sans, Fira Sans Condensed, Liberation Sans, PT Sans Narrow]
+font_family = "PT Sans Narrow"; // [Anton, Asap Condensed, Barlow, Barlow Condensed, Barlow Semi Condensed, Bebas Neue, Encode Sans Condensed, Fira Sans, Fira Sans Condensed, Fira Sans Extra Condensed, IBM Plex Sans Condensed, Liberation Sans, PT Sans Narrow, Saira Condensed, Saira Extra Condensed]
 // Font style (only the styles of the selected font are offered)
 font_style = "bold"; // [regular, bold]
 // Hexagonal tower only: style of the temperature numbers. Segments = seven-segment digits as in the original
@@ -232,18 +236,21 @@ mq_sl_bevel_pts = [
     [-22.39443, -5.0, 0.35359],
     [-22.3127, -4.83654, 0.50743],
     [-21.51906, -4.83654, 0.80619]];
+mq_sl_be = 0.6903;     // upper slot edge on the cavity side (bevel point 9)
+mq_sl_bt = 1.50396;    // top of the bevel (bevel point 3)
 mq_sl_bevel_faces = [[0, 1, 2, 3, 4], [3, 5, 4], [3, 2, 6, 5], [6, 2, 1, 7], [1, 0, 7], [12, 11, 10, 9, 8], [8, 9, 4, 5], [9, 10, 0, 4], [10, 11, 7, 0], [11, 12, 6, 7], [12, 8, 5, 6]];
 module mq_slots() {
   intersection() {
-    union() {
-      multmatrix([[1, 0, mq_sl_dir[0], 0], [0, 0, mq_sl_dir[1], -5], [0, 1, mq_sl_dir[2], 0]])
-        linear_extrude(1) for (i = [0 : 5]) let(z = mq_sl_z0 + i * mq_sl_pitch)
-          polygon([[mq_sl_x[0], z], [mq_sl_x[1], z + mq_sl_rise], [mq_sl_x[1], z + mq_sl_rise + mq_sl_t], [mq_sl_x[0], z + mq_sl_t]]);
-      for (i = [0 : 5]) translate([0, 0, mq_sl_z0 + i * mq_sl_pitch])
-        polyhedron(mq_sl_bevel_pts, mq_sl_bevel_faces);
-    }
+    multmatrix([[1, 0, mq_sl_dir[0], 0], [0, 0, mq_sl_dir[1], -5], [0, 1, mq_sl_dir[2], 0]])
+      linear_extrude(1) for (i = [0 : 5]) let(z = mq_sl_z0 + i * mq_sl_pitch)
+        polygon([[mq_sl_x[0], z], [mq_sl_x[1], z + mq_sl_rise], [mq_sl_x[1], z + mq_sl_rise + mq_sl_t], [mq_sl_x[0], z + mq_sl_t]]);
     translate([-23.27077, -5 - eps, 0.01]) cube([23.27077 - 17.30042, 10 + 2 * eps, 7.9]);
   }
+  // bevels outside the 7.9 mm limit of the slots, so that the top slot gets its bevel too; the top bevel is scaled down
+  // vertically (around the upper slot edge on the cavity side) so that it ends flush with the slot limit at z 7.91
+  for (i = [0 : 5]) let(z = mq_sl_z0 + i * mq_sl_pitch, k = i < 5 ? 1 : (7.91 - z - mq_sl_be) / (mq_sl_bt - mq_sl_be))
+    translate([0, 0, z + mq_sl_be]) scale([1, 1, k]) translate([0, 0, -mq_sl_be])
+      polyhedron(mq_sl_bevel_pts, mq_sl_bevel_faces);
 }
 
 // Cone001: stringing cone; Sketch016 (Extrude019): thin wall with a notch on top

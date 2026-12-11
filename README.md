@@ -18,6 +18,10 @@ Four tower designs, all built entirely in OpenSCAD:
 
 ## Features
 - Number of levels, highest temperature, step per level and position of the hottest level (bottom or top)
+- Filament presets (PLA, PETG, ABS, ASA, TPU, PC) that set a suitable range: PLA 230→200 °C, PETG 260→230 °C,
+  ABS/ASA 270→240 °C, PC 300→270 °C, TPU 230→200 °C; 7 levels in 5 °C steps, hottest level at the bottom
+  (highest temperatures as in the "fine" towers of [HexCalibr](https://www.printables.com/model/1870420-temperature-tower-for-prusaslicer-pla-petg-absasa)).
+  Above 250 °C an all-metal hotend is needed.
 - Temperature engraved on each level, material and brand engraved (mirrored) on the bottom of the base plate
 - Narrow fonts suitable for small text
 - **3MF for PrusaSlicer** with a temperature change (`M104` or `M109`) at the start of each level.
@@ -28,6 +32,7 @@ Four tower designs, all built entirely in OpenSCAD:
   (approach and endpoint taken from [Ghost Studio](https://github.com/gzeus/3D-Ghost-Generator), MIT; the endpoint is not publicly documented by Prusa).
   EasyPrint is not offered: it does not apply the temperature changes stored in the 3MF.
 - Shareable links: changed parameters are stored in the URL
+- Save and load all settings as a JSON file (unknown or invalid values are ignored, numbers are limited to their range)
 
 ## Geometry
 All designs stand on a 1 mm base plate. MichaelQ and fuchsr have 10 mm levels (level *n* spans `1 + 10·(n−1)` to `1 + 10·n` mm),
@@ -76,15 +81,24 @@ Run from the project folder:
 without caching, so a browser reload shows your latest changes. No Python needed.
 
 ## Licenses
+All four tower designs are modified versions of the originals listed below. The generated STL/3MF files are adaptations
+and fall under the license of the design they were made with.
+
 - Generator code (HTML, JavaScript, CSS, scripts): MIT License (see `LICENSE`), except `model.scad` and `hex.scad`
 - `hex.scad` and the hexagonal towers: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), modified version of
   [HexCalibr by Matteo Beretta](https://www.printables.com/model/1870420-temperature-tower-for-prusaslicer-pla-petg-absasa).
   The HexCalibr name and logo are not covered by the license; this modified version is called "Hexagonal".
+  Changes: rebuilt in OpenSCAD, variable number of blocks, 1 mm base plate, generated temperature, material and brand labels.
 - `model.scad` and the MichaelQ, fuchsr and lorez42 towers: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
-  - MichaelQ design: [Parametric Temp Tower](https://www.printables.com/model/1766234-parametric-temp-tower-temperature-test-stringing-a) by MichaelQ, remix of
+  - MichaelQ design (Round end tower): [Parametric Temp Tower](https://www.printables.com/model/1766234-parametric-temp-tower-temperature-test-stringing-a) by MichaelQ, remix of
     [Temp Tower](https://www.printables.com/model/154630-temp-tower-temperature-test-stringing-and-bridging) by Extrutim and
     [Temp Tower (8 Levels) FIXED](https://www.printables.com/model/1445203-temp-tower-temperature-test-stringing-and-bridging) by FlorinB (all CC BY-NC-SA 4.0).
     Note from Extrutim: no commercial use; selling the files or printed models is not allowed.
-  - fuchsr design: code adapted from [Customizable All-In-One Temperature and Bridging Tower](https://www.printables.com/model/216967-customizable-all-in-one-temperature-and-bridging-t) v1.9.6 by Rainer Fuchs (CC BY-NC-SA 4.0)
+    Changes: rebuilt in OpenSCAD from the FreeCAD model, variable number of levels, generated temperatures, material and brand on the base plate.
+  - fuchsr design (Bridge tower): [Customizable All-In-One Temperature and Bridging Tower](https://www.printables.com/model/216967-customizable-all-in-one-temperature-and-bridging-t) v1.9.6 by Rainer Fuchs (CC BY-NC-SA 4.0).
+    Changes: code adapted, 35°/45° overhang labels removed, temperature numbers resized and centred per level, material and brand on the base plate.
+  - lorez42 design (Twin towers): [Configurable Temperature Tower](https://www.printables.com/model/177263-configurable-temperature-tower) by lorez42 (CC BY-NC-SA 4.0),
+    based on [Temp Tower PLA,ABS,PETG](https://www.thingiverse.com/thing:2493504) by stoempie and the [tower by DockGuy](https://www.printables.com/model/38895).
+    Changes: code adapted, variable number of levels, material and brand on the base plate.
 - OpenSCAD (WebAssembly build): GPL-2.0-or-later
 - Fonts: see `fonts.json` (Liberation Sans from the OpenSCAD Playground, all others from [Google Fonts](https://github.com/google/fonts), SIL Open Font License 1.1); the license of each font is copied to `engine/fonts/` during the build

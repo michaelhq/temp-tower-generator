@@ -304,6 +304,25 @@ function buildForm(list, overrides) {
   updateDependencies();
 }
 
+// Presets: choosing an option of config.presets.param sets other parameters (only on a user change,
+// not when values come from a shared link)
+function setField(name, val) {
+  const el = form.elements[name];
+  if (!el) return;
+  el.value = el.tagName === "SELECT" ? JSON.stringify(val) : val;
+  const range = el.closest(".row")?.querySelector("input[type=range]");
+  if (range) range.value = val;
+}
+form.addEventListener("change", (e) => {
+  const pr = config.presets;
+  if (!pr || e.target.name !== pr.param) return;
+  const set = pr.values[e.target.getValue()];
+  if (!set) return;
+  for (const [k, v] of Object.entries(set)) setField(k, v);
+  form.elements[config.fontParam]?.refreshPicker?.();  // font preview shows the new material
+  changed();
+});
+
 // Number fields: apply dynamic limits when the user leaves the field. model.scad applies the same limits,
 // so the current model stays valid and no new render is needed (a click on a download button still works).
 form.addEventListener("change", (e) => {
@@ -914,6 +933,51 @@ btnStl.onclick = () => {
   save(zipSync(files, { level: 6 }), baseName(lastItems) + "_stl.zip", "application/zip");
 };
 btnRender.onclick = render;
+// ---------- Save / load settings as JSON ----------
+const SETTINGS_FORMAT = config.fileName + "-settings";
+$("savejson").onclick = () => {
+  if (!params.length) return;
+  const data = { format: SETTINGS_FORMAT, version: 1, values: { ...values(), ...values(true) } };
+  save(JSON.stringify(data, null, 2) + "\n", baseName([{ name: listOf(data.values)[0] ?? "" }]) + ".json", "application/json");
+};
+$("loadjson").onclick = () => { if (params.length) $("loadfile").click(); };
+// Only known parameters with valid values are applied; numbers are limited to the parameter range
+function validSettings(src) {
+  const out = {};
+  const known = [...params, ...config.parts.map((part) => ({
+    name: `extruder_${part.id}`, type: "number", min: 1, max: config.maxExtruders }))];
+  for (const p of known) {
+    if (!(p.name in src)) continue;
+    let v = src[p.name];
+    if (p.options) {
+      if (!p.options.some((o) => JSON.stringify(o.value) === JSON.stringify(v))) continue;
+    } else if (p.type === "number") {
+      if (typeof v !== "number" || !Number.isFinite(v)) continue;
+      if (p.min != null) v = Math.max(p.min, v);
+      if (p.max != null) v = Math.min(p.max, v);
+    } else if (typeof v !== typeof p.initial) continue;
+    out[p.name] = v;
+  }
+  return out;
+}
+$("loadfile").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { setStatus(`${file.name}: not a valid JSON file.`, true); return; }
+  const src = data && data.format === SETTINGS_FORMAT && data.values && typeof data.values === "object" ? data.values : null;
+  if (!src) { setStatus(`${file.name}: not a settings file of this generator.`, true); return; }
+  const vals = validSettings(src);
+  const skipped = Object.keys(src).filter((k) => !(k in vals));
+  buildForm(params, vals);
+  saveHash();
+  const note = `Settings loaded from ${file.name}` + (skipped.length ? ` (ignored: ${skipped.join(", ")})` : "") + ".";
+  setStatus(note);
+  await render();
+  if (statusEl.className !== "error") setStatus(`${note} ${statusEl.textContent}`);
+};
+
 btnReset.onclick = () => { fitRadius = 0; history.replaceState(null, "", location.pathname); buildForm(params, {}); render(); };
 
 // ---------- Start ----------

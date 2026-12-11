@@ -1,10 +1,135 @@
 [
-  {"family": "Anton", "source": "ofl/anton", "styles": {"regular": "Anton-Regular.ttf"}, "license": "OFL.txt"},
-  {"family": "Barlow", "source": "ofl/barlow", "styles": {"regular": "Barlow-Regular.ttf", "bold": "Barlow-Bold.ttf"}, "license": "OFL.txt"},
-  {"family": "Barlow Condensed", "source": "ofl/barlowcondensed", "styles": {"regular": "BarlowCondensed-Regular.ttf", "bold": "BarlowCondensed-Bold.ttf"}, "license": "OFL.txt"},
-  {"family": "Bebas Neue", "source": "ofl/bebasneue", "styles": {"regular": "BebasNeue-Regular.ttf"}, "license": "OFL.txt"},
-  {"family": "Fira Sans", "source": "ofl/firasans", "styles": {"regular": "FiraSans-Regular.ttf", "bold": "FiraSans-Bold.ttf"}, "license": "OFL.txt"},
-  {"family": "Fira Sans Condensed", "source": "ofl/firasanscondensed", "styles": {"regular": "FiraSansCondensed-Regular.ttf", "bold": "FiraSansCondensed-Bold.ttf"}, "license": "OFL.txt"},
-  {"family": "Liberation Sans", "source": "playground", "styles": {"regular": "LiberationSans-Regular.ttf", "bold": "LiberationSans-Bold.ttf"}, "note": "metric-compatible with Arial"},
-  {"family": "PT Sans Narrow", "source": "ofl/ptsansnarrow", "styles": {"regular": "PT_Sans-Narrow-Web-Regular.ttf", "bold": "PT_Sans-Narrow-Web-Bold.ttf"}, "license": "OFL.txt"}
+  {
+    "family": "Anton",
+    "source": "ofl/anton",
+    "styles": {
+      "regular": "Anton-Regular.ttf"
+    },
+    "license": "OFL.txt"
+  },
+  {
+    "family": "Asap Condensed",
+    "source": "ofl/asapcondensed",
+    "styles": {
+      "regular": "AsapCondensed-Regular.ttf",
+      "bold": "AsapCondensed-Bold.ttf"
+    },
+    "license": "OFL.txt"
+  },
+  {
+    "family": "Barlow",
+    "source": "ofl/barlow",
+    "styles": {
+      "regular": "Barlow-Regular.ttf",
+      "bold": "Barlow-Bold.ttf"
+    },
+    "license": "OFL.txt"
+  },
+  {
+    "family": "Barlow Condensed",
+    "source": "ofl/barlowcondensed",
+    "styles": {
+      "regular": "BarlowCondensed-Regular.ttf",
+      "bold": "BarlowCondensed-Bold.ttf"
+    },
+    "license": "OFL.txt"
+  },
+  {
+    "family": "Barlow Semi Condensed",
+    "source": "ofl/barlowsemicondensed",
+    "styles": {
+      "regular": "BarlowSemiCondensed-Regular.ttf",
+      "bold": "BarlowSemiCondensed-Bold.ttf"
+    },
+    "license": "OFL.txt"
+  },
+  {
+    "family": "Bebas Neue",
+    "source": "ofl/bebasneue",
+    "styles": {
+      "regular": "BebasNeue-Regular.ttf"
+    },
+    "license": "OFL.txt"
+  },
+  {
+    "family": "Encode Sans Condensed",
+    "source": "ofl/encodesanscondensed",
+    "styles": {
+      "regular": "EncodeSansCondensed-Regular.ttf",
+      "bold": "EncodeSansCondensed-Bold.ttf"
+    },
+    "license": "OFL.txt"
+  },
+  {
+    "family": "Fira Sans",
+    "source": "ofl/firasans",
+    "styles": {
+      "regular": "FiraSans-Regular.ttf",
+      "bold": "FiraSans-Bold.ttf"
+    },
+    "license": "OFL.txt"
+  },
+  {
+    "family": "Fira Sans Condensed",
+    "source": "ofl/firasanscondensed",
+    "styles": {
+      "regular": "FiraSansCondensed-Regular.ttf",
+      "bold": "FiraSansCondensed-Bold.ttf"
+    },
+    "license": "OFL.txt"
+  },
+  {
+    "family": "Fira Sans Extra Condensed",
+    "source": "ofl/firasansextracondensed",
+    "styles": {
+      "regular": "FiraSansExtraCondensed-Regular.ttf",
+      "bold": "FiraSansExtraCondensed-Bold.ttf"
+    },
+    "license": "OFL.txt"
+  },
+  {
+    "family": "IBM Plex Sans Condensed",
+    "source": "ofl/ibmplexsanscondensed",
+    "styles": {
+      "regular": "IBMPlexSansCondensed-Regular.ttf",
+      "bold": "IBMPlexSansCondensed-Bold.ttf"
+    },
+    "license": "OFL.txt"
+  },
+  {
+    "family": "Liberation Sans",
+    "source": "playground",
+    "styles": {
+      "regular": "LiberationSans-Regular.ttf",
+      "bold": "LiberationSans-Bold.ttf"
+    },
+    "note": "metric-compatible with Arial"
+  },
+  {
+    "family": "PT Sans Narrow",
+    "source": "ofl/ptsansnarrow",
+    "styles": {
+      "regular": "PT_Sans-Narrow-Web-Regular.ttf",
+      "bold": "PT_Sans-Narrow-Web-Bold.ttf"
+    },
+    "license": "OFL.txt"
+  },
+  {
+    "family": "Saira Condensed",
+    "source": "ofl/sairacondensed",
+    "styles": {
+      "regular": "SairaCondensed-Regular.ttf",
+      "bold": "SairaCondensed-Bold.ttf"
+    },
+    "license": "OFL.txt"
+  },
+  {
+    "family": "Saira Extra Condensed",
+    "source": "ofl/sairaextracondensed",
+    "styles": {
+      "regular": "SairaExtraCondensed-Regular.ttf",
+      "bold": "SairaExtraCondensed-Bold.ttf"
+    },
+    "license": "OFL.txt"
+  }
 ]

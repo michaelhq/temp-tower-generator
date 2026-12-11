@@ -2,6 +2,8 @@
 
 const levelH = (v) => ({ hex: 7, lorez: 6.8 })[v.tower_model] ?? 10;   // height of one level in mm (model.scad: level_h)
 const BASE_H = 1;    // base plate thickness in mm (model.scad: base_h)
+// Short design names for file names (the option keys in model.scad are author names)
+const designName = (v) => ({ michaelq: "round-end", fuchsr: "bridge", lorez: "twin", hex: "hexagonal" })[v.tower_model] ?? v.tower_model;
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const fmt = (x) => (Math.round(x * 100) / 100).toString();
@@ -39,9 +41,10 @@ export default {
   // No list parameter: one model per run; name of the object / file
   listParam: null,
   listGap: 5,
+  // Object / file name: tower design (short name, not the author), material, brand, temperature range
   itemName: (v) => {
     const n = levelCount(v);
-    return [v.tower_model, v.material, v.brand, `${tempOf(v, 0)}-${tempOf(v, n - 1)}`]
+    return [designName(v), v.material, v.brand, `${tempOf(v, 0)}-${tempOf(v, n - 1)}`]
       .map((s) => String(s ?? "").trim()).filter(Boolean).join(" ");
   },
   // Text shown in the font picker preview
@@ -55,8 +58,25 @@ export default {
     { id: "all", label: "Tower", colorParam: "tower_color", extruder: 1 },
   ],
   maxExtruders: 1,
+  // Filament presets: choosing a filament sets these parameters (5 °C steps from hot to cold, 7 levels.
+  // Highest temperatures as in the "fine" towers of HexCalibr by Matteo Beretta, TPU 230 -> 200 °C)
+  presets: {
+    param: "filament",
+    values: {
+      PLA: { temp_high: 230, temp_step: 5, levels: 7, hottest: "bottom", material: "PLA" },
+      PETG: { temp_high: 260, temp_step: 5, levels: 7, hottest: "bottom", material: "PETG" },
+      ABS: { temp_high: 270, temp_step: 5, levels: 7, hottest: "bottom", material: "ABS" },
+      ASA: { temp_high: 270, temp_step: 5, levels: 7, hottest: "bottom", material: "ASA" },
+      TPU: { temp_high: 230, temp_step: 5, levels: 7, hottest: "bottom", material: "TPU" },
+      PC: { temp_high: 300, temp_step: 5, levels: 7, hottest: "bottom", material: "PC" },
+    },
+  },
   // Extra lines for the tooltip of a select parameter, one per option
   optionHelp: {
+    filament: {
+      PLA: "230 → 200 °C", PETG: "260 → 230 °C", ABS: "270 → 240 °C", ASA: "270 → 240 °C", TPU: "230 → 200 °C",
+      PC: "300 → 270 °C (all-metal hotend needed above 250 °C)", custom: "keeps the current values",
+    },
     tower_model: {
       michaelq: "Compact all-round test: bridge, 45° and round overhang, stringing cone, thin wall, and fine grooves and slots that show loss of detail and oozing.",
       fuchsr: "Wide all-in-one tower: 30 mm bridge, 45° and steep overhang, two stringing cones, holes and curved cut-outs. Good overview of everything at once.",
@@ -71,6 +91,7 @@ export default {
   },
   labels: {
     tower_model: "Tower design",
+    filament: "Filament",
     temp_high: "Highest temperature (°C)",
     temp_step: "Step per level (°C)",
     hottest: "Hottest level",
